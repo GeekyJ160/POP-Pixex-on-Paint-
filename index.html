@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Image Editor</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+            font-family: 'Segoe UI', system-ui, sans-serif;
+
+        }
+
+
+
+        body {
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            min-height: 100vh;
+
+            padding: 20px;
+
+            color: #333;
+
+        }
+
+
+
+        .app-container {
+
+            max-width: 1400px;
+
+            margin: 0 auto;
+
+            background: white;
+
+            border-radius: 20px;
+
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+
+            overflow: hidden;
+
+            min-height: 90vh;
+
+        }
+
+
+
+        .header {
+
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+
+            color: white;
+
+            padding: 25px 40px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+        }
+
+
+
+        .logo {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+        }
+
+
+
+        .logo i {
+
+            font-size: 32px;
+
+        }
+
+
+
+        .logo h1 {
+
+            font-size: 28px;
+
+            font-weight: 700;
+
+        }
+
+
+
+        .subtitle {
+
+            font-size: 16px;
+
+            opacity: 0.9;
+
+            margin-top: 5px;
+
+        }
+
+
+
+        .main-content {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 30px;
+
+            padding: 40px;
+
+        }
+
+
+
+        @media (max-width: 1024px) {
+
+            .main-content {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+
+
+        .toolbar {
+
+            background: #f8f9fa;
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            margin-bottom: 30px;
+
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+
+            border: 1px solid #eaeaea;
+
+        }
+
+
+
+        .toolbar h3 {
+
+            color: #667eea;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+
+        .toolbar-section {
+
+            margin-bottom: 20px;
+
+        }
+
+
+
+        .toolbar-section:last-child {
+
+            margin-bottom: 0;
+
+        }
+
+
+
+        .feature-btns {
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+
+        .feature-btn {
+
+            flex: 1;
+
+            min-width: 120px;
+
+            padding: 12px 20px;
+
+            background: white;
+
+            border: 2px solid #e0e0e0;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+
+            color: #555;
+
+            transition: all 0.3s ease;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+        }
+
+
+
+        .feature-btn:hover {
+
+            border-color: #667eea;
+
+            transform: translateY(-2px);
+
+        }
+
+
+
+        .feature-btn.active {
+
+            background: #667eea;
+
+            color: white;
+
+            border-color: #667eea;
+
+        }
+
+
+
+        .tool-btns {
+
+            display: flex;
+
+            gap: 10px;
+
+        }
+
+
+
+        .tool-btn {
+
+            flex: 1;
+
+            padding: 10px;
+
+            background: white;
+
+            border: 2px solid #e0e0e0;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .tool-btn:hover {
+
+            border-color: #667eea;
+
+        }
+
+
+
+        .tool-btn.active {
+
+            background: #667eea;
+
+            color: white;
+
+            border-color: #667eea;
+
+        }
+
+
+
+        .canvas-container {
+
+            position: relative;
+
+            background: #f5f5f5;
+
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            min-height: 400px;
+
+            border: 2px dashed #ccc;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+
+        #originalImg {
+
+            max-width: 100%;
+
+            display: none;
+
+            opacity: 0;
+
+            transition: opacity 0.5s ease;
+
+        }
+
+
+
+        #originalImg.loaded {
+
+            opacity: 1;
+
+        }
+
+
+
+        #maskCanvas {
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            display: none;
+
+            cursor: crosshair;
+
+        }
+
+
+
+        .upload-area {
+
+            text-align: center;
+
+            padding: 40px;
+
+            max-width: 400px;
+
+            margin: 0 auto;
+
+        }
+
+
+
+        .upload-area i {
+
+            font-size: 60px;
+
+            color: #667eea;
+
+            margin-bottom: 20px;
+
+        }
+
+
+
+        .upload-area h3 {
+
+            color: #667eea;
+
+            margin-bottom: 10px;
+
+            font-size: 20px;
+
+        }
+
+
+
+        .upload-area p {
+
+            color: #666;
+
+            margin-bottom: 20px;
+
+        }
+
+
+
+        .upload-btn {
+
+            background: #667eea;
+
+            color: white;
+
+            padding: 14px 28px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+
+            display: inline-block;
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .upload-btn:hover {
+
+            background: #764ba2;
+
+            transform: translateY(-2px);
+
+        }
+
+
+
+        #imageUpload {
+
+            display: none;
+
+        }
+
+
+
+        .controls {
+
+            display: flex;
+
+            gap: 15px;
+
+            align-items: center;
+
+            margin-top: 20px;
+
+        }
+
+
+
+        .brush-control {
+
+            flex: 1;
+
+        }
+
+
+
+        .brush-control label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-weight: 600;
+
+            color: #555;
+
+        }
+
+
+
+        .size-slider {
+
+            width: 100%;
+
+            height: 8px;
+
+            -webkit-appearance: none;
+
+            background: #e0e0e0;
+
+            border-radius: 4px;
+
+            outline: none;
+
+        }
+
+
+
+        .size-slider::-webkit-slider-thumb {
+
+            -webkit-appearance: none;
+
+            width: 22px;
+
+            height: 22px;
+
+            background: #667eea;
+
+            border-radius: 50%;
+
+            cursor: pointer;
+
+        }
+
+
+
+        .size-value {
+
+            display: inline-block;
+
+            width: 40px;
+
+            text-align: center;
+
+            font-weight: 600;
+
+            color: #667eea;
+
+        }
+
+
+
+        .undo-redo {
+
+            display: flex;
+
+            gap: 10px;
+
+        }
+
+
+
+        .undo-btn, .redo-btn {
+
+            width: 45px;
+
+            height: 45px;
+
+            border-radius: 10px;
+
+            background: white;
+
+            border: 2px solid #e0e0e0;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 18px;
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .undo-btn:hover, .redo-btn:hover {
+
+            border-color: #667eea;
+
+            color: #667eea;
+
+        }
+
+
+
+        .prompt-container {
+
+            margin-top: 30px;
+
+        }
+
+
+
+        .prompt-container h3 {
+
+            color: #667eea;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+
+        #prompt {
+
+            width: 100%;
+
+            padding: 18px;
+
+            border: 2px solid #e0e0e0;
+
+            border-radius: 12px;
+
+            font-size: 16px;
+
+            resize: vertical;
+
+            min-height: 120px;
+
+            transition: border-color 0.3s ease;
+
+        }
+
+
+
+        #prompt:focus {
+
+            outline: none;
+
+            border-color: #667eea;
+
+        }
+
+
+
+        .prompt-help {
+
+            margin-top: 10px;
+
+            padding: 12px;
+
+            background: #e8f4fd;
+
+            border-left: 4px solid #667eea;
+
+            border-radius: 0 10px 10px 0;
+
+            font-size: 14px;
+
+            color: #555;
+
+        }
+
+
+
+        .prompt-help h4 {
+
+            margin-bottom: 8px;
+
+            color: #333;
+
+        }
+
+
+
+        .prompt-help ul {
+
+            margin-left: 20px;
+
+        }
+
+
+
+        .prompt-help li {
+
+            margin-bottom: 5px;
+
+        }
+
+
+
+        .model-select {
+
+            margin-top: 20px;
+
+        }
+
+
+
+        .model-select h3 {
+
+            color: #667eea;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+
+        #model {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: 2px solid #e0e0e0;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+
+            background: white;
+
+            cursor: pointer;
+
+        }
+
+
+
+        .generate-btn-container {
+
+            position: fixed;
+
+            bottom: 40px;
+
+            right: 40px;
+
+            z-index: 100;
+
+        }
+
+
+
+        .generate-btn {
+
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+
+            color: white;
+
+            padding: 18px 36px;
+
+            border-radius: 50px;
+
+            border: none;
+
+            font-size: 18px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .generate-btn:hover {
+
+            transform: translateY(-5px);
+
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.7);
+
+        }
+
+
+
+        .generate-btn:disabled {
+
+            opacity: 0.7;
+
+            cursor: not-allowed;
+
+            transform: none;
+
+        }
+
+
+
+        .progress-container {
+
+            margin-top: 25px;
+
+            display: none;
+
+        }
+
+
+
+        .progress-bar {
+
+            height: 8px;
+
+            background: #e0e0e0;
+
+            border-radius: 4px;
+
+            overflow: hidden;
+
+            margin-bottom: 10px;
+
+        }
+
+
+
+        .progress-fill {
+
+            height: 100%;
+
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+
+            width: 0%;
+
+            transition: width 0.3s ease;
+
+        }
+
+
+
+        .progress-text {
+
+            text-align: center;
+
+            color: #667eea;
+
+            font-weight: 600;
+
+        }
+
+
+
+        .result-container {
+
+            background: #f8f9fa;
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            margin-top: 30px;
+
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+
+        }
+
+
+
+        .result-container h3 {
+
+            color: #667eea;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+
+        #resultPreview {
+
+            min-height: 300px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: white;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            border: 2px dashed #ccc;
+
+        }
+
+
+
+        #resultPreview img {
+
+            max-width: 100%;
+
+            opacity: 0;
+
+            transition: opacity 0.5s ease;
+
+        }
+
+
+
+        #resultPreview img.loaded {
+
+            opacity: 1;
+
+        }
+
+
+
+        .recent-container {
+
+            background: #f8f9fa;
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            margin-top: 30px;
+
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+
+        }
+
+
+
+        .recent-container h3 {
+
+            color: #667eea;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+
+        .recent-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+
+            gap: 15px;
+
+            margin-top: 15px;
+
+        }
+
+
+
+        .recent-thumb {
+
+            background: white;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+
+            transition: transform 0.3s ease;
+
+            cursor: pointer;
+
+        }
+
+
+
+        .recent-thumb:hover {
+
+            transform: translateY(-5px);
+
+        }
+
+
+
+        .recent-thumb img {
+
+            width: 100%;
+
+            height: 120px;
+
+            object-fit: cover;
+
+        }
+
+
+
+        .recent-thumb .label {
+
+            padding: 10px;
+
+            font-size: 12px;
+
+            color: #666;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+        }
+
+
+
+        .footer {
+
+            text-align: center;
+
+            padding: 20px;
+
+            color: #666;
+
+            font-size: 14px;
+
+            border-top: 1px solid #eaeaea;
+
+            margin-top: 40px;
+
+        }
+
+
+
+        .upload-success {
+
+            display: none;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 10px 15px;
+
+            background: #d4edda;
+
+            border-radius: 8px;
+
+            color: #155724;
+
+            margin-bottom: 15px;
+
+        }
+
+
+
+        .upload-success i {
+
+            font-size: 20px;
+
+        }
+
+
+
+        .transform-options {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+            gap: 15px;
+
+            margin-top: 15px;
+
+        }
+
+
+
+        .transform-option {
+
+            padding: 15px;
+
+            background: white;
+
+            border: 2px solid #e0e0e0;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            text-align: center;
+
+        }
+
+
+
+        .transform-option:hover {
+
+            border-color: #667eea;
+
+            background: #f8f9ff;
+
+        }
+
+
+
+        .transform-option.active {
+
+            background: #667eea;
+
+            color: white;
+
+            border-color: #667eea;
+
+        }
+
+
+
+        .transform-option i {
+
+            font-size: 24px;
+
+            margin-bottom: 8px;
+
+        }
+
+
+
+        .transform-option span {
+
+            display: block;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <div class="header">
+
+        <div class="logo">
+
+            <i class="fas fa-magic"></i>
+
+            <div>
+
+                <h1>AI Image Editor</h1>
+
+                <div class="subtitle">Transform, enhance, and inpaint images with AI</div>
+
+            </div>
+
+        </div>
+
+        <div class="upload-btn" onclick="document.getElementById('imageUpload').click()">
+
+            <i class="fas fa-cloud-upload-alt"></i> Upload Image
+
+        </div>
+
+    </div>
+
+
+
+    <div class="main-content">
+
+        <div class="left-column">
+
+            <div class="toolbar">
+
+                <div class="toolbar-section">
+
+                    <h3><i class="fas fa-sliders-h"></i> Edit Mode</h3>
+
+                    <div class="feature-btns">
+
+                        <button class="feature-btn active" data-mode="transform">
+
+                            <i class="fas fa-sync-alt"></i> Transform
+
+                        </button>
+
+                        <button class="feature-btn" data-mode="enhance">
+
+                            <i class="fas fa-star"></i> Enhance
+
+                        </button>
+
+                        <button class="feature-btn" data-mode="inpaint">
+
+                            <i class="fas fa-brush"></i> Inpaint
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="toolbar-section" id="transformOptions" style="display:none;">
+
+                    <h3><i class="fas fa-magic"></i> Quick Transformations</h3>
+
+                    <div class="transform-options">
+
+                        <div class="transform-option" data-transform="change-style">
+
+                            <i class="fas fa-palette"></i>
+
+                            <span>Change Style</span>
+
+                        </div>
+
+                        <div class="transform-option" data-transform="color-adjust">
+
+                            <i class="fas fa-adjust"></i>
+
+                            <span>Color Adjust</span>
+
+                        </div>
+
+                        <div class="transform-option" data-transform="resize">
+
+                            <i class="fas fa-expand-arrows-alt"></i>
+
+                            <span>Resize</span>
+
+                        </div>
+
+                        <div class="transform-option" data-transform="crop">
+
+                            <i class="fas fa-crop"></i>
+
+                            <span>Crop</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="toolbar-section" id="inpaintTools" style="display:none;">
+
+                    <h3><i class="fas fa-paint-brush"></i> Inpainting Tools</h3>
+
+                    <div class="tool-btns">
+
+                        <button class="tool-btn active" data-tool="brush">
+
+                            <i class="fas fa-paint-brush"></i> Brush
+
+                        </button>
+
+                        <button class="tool-btn" data-tool="eraser">
+
+                            <i class="fas fa-eraser"></i> Eraser
+
+                        </button>
+
+                    </div>
+
+
+
+                    <div class="controls">
+
+                        <div class="brush-control">
+
+                            <label>Brush Size: <span class="size-value" id="brushSizeValue">20</span></label>
+
+                            <input type="range" min="1" max="100" value="20" class="size-slider" id="brushSize">
+
+                        </div>
+
+                        <div class="undo-redo">
+
+                            <button class="undo-btn" id="undoBtn" title="Undo (Ctrl+Z)">
+
+                                <i class="fas fa-undo"></i>
+
+                            </button>
+
+                            <button class="redo-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)">
+
+                                <i class="fas fa-redo"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="canvas-container">
+
+                <img id="originalImg" alt="Original Image">
+
+                <canvas id="maskCanvas"></canvas>
+
+
+
+                <div class="upload-area" id="uploadArea">
+
+                    <i class="fas fa-cloud-upload-alt"></i>
+
+                    <h3>Upload an Image to Begin</h3>
+
+                    <p>Drag & drop or click to upload</p>
+
+                    <div class="upload-btn" onclick="document.getElementById('imageUpload').click()">
+
+                        Choose Image
+
+                    </div>
+
+                    <input type="file" id="imageUpload" accept="image/*">
+
+                </div>
+
+
+
+                <div class="upload-success" id="uploadSuccess">
+
+                    <i class="fas fa-check-circle"></i>
+
+                    <span>Image uploaded successfully! Now describe your transformation.</span>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="instructions">
+
+                <strong>How to use:</strong> Upload an image, select an edit mode, and describe what you want to change.
+
+                For inpainting, use the brush to mask areas and the eraser to correct mistakes.
+
+            </div>
+
+        </div>
+
+
+
+        <div class="right-column">
+
+            <div class="prompt-container">
+
+                <h3><i class="fas fa-comment-alt"></i> Describe Your Transformation</h3>
+
+                <textarea id="prompt" placeholder="Describe what you want to change..."></textarea>
+
+                <div class="prompt-help">
+
+                    <h4>Transformation Examples:</h4>
+
+                    <ul>
+
+                        <li><strong>Style Change:</strong> "Make it look like an oil painting"</li>
+
+                        <li><strong>Color Adjust:</strong> "Increase brightness and saturation"</li>
+
+                        <li><strong>Resize:</strong> "Make it 2x larger, keep proportions"</li>
+
+                        <li><strong>Inpaint:</strong> "Remove the background and add a beach scene"</li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="model-select">
+
+                <h3><i class="fas fa-robot"></i> AI Model</h3>
+
+                <select id="model">
+
+                    <option value="stable-diffusion">Stable Diffusion</option>
+
+                    <option value="dall-e">DALL-E 3</option>
+
+                    <option value="midjourney">Midjourney (Style)</option>
+
+                    <option value="real-esrgan">Real-ESRGAN (Enhance)</option>
+
+                </select>
+
+            </div>
+
+
+
+            <div class="progress-container" id="progress">
+
+                <div class="progress-bar">
+
+                    <div class="progress-fill" id="progressBar"></div>
+
+                </div>
+
+                <div class="progress-text">Processing your image...</div>
+
+            </div>
+
+
+
+            <div class="result-container">
+
+                <h3><i class="fas fa-image"></i> Result Preview</h3>
+
+                <div id="resultPreview">
+
+                    <p style="color:#999;">Your edited image will appear here</p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="recent-container">
+
+                <h3><i class="fas fa-history"></i> Recent Edits</h3>
+
+                <div class="recent-grid" id="recentGrid"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="generate-btn-container">
+
+        <button class="generate-btn" id="generateBtn">
+
+            <i class="fas fa-bolt"></i> Generate Transformation
+
+        </button>
+
+    </div>
+
+
+
+    <div class="footer">
+
+        <p>AI Image Editor v2.0 | Powered by Stable Diffusion API | All images are processed locally</p>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+    const API_URL = 'http://localhost:8000/transform';
+
+
+
+    let originalImage = null;
+
+    let currentMode = 'transform';
+
+    let maskCanvas = null;
+
+    let ctx = null;
+
+    let isDrawing = false;
+
+    let tool = 'brush';
+
+    let brushSize = 20;
+
+    let imgElement = null;
+
+    let selectedTransform = null;
+
+
+
+    let undoStack = [];
+
+    let redoStack = [];
+
+
+
+    let generateBtn = null;
+
+    let brushSizeValue = null;
+
+
+
+    const RECENT_KEY = 'ai_image_editor_recent_v2';
+
+    const MAX_RECENT = 8;
+
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        imgElement = document.getElementById('originalImg');
+
+        maskCanvas = document.getElementById('maskCanvas');
+
+        generateBtn = document.getElementById('generateBtn');
+
+        brushSizeValue = document.getElementById('brushSizeValue');
+
+
+
+        if (maskCanvas) {
+
+            ctx = maskCanvas.getContext('2d');
+
+        }
+
+
+
+        updateToolButtons();
+
+        renderRecent();
+
+        toggleControls();
+
+
+
+        const brushSizeInput = document.getElementById('brushSize');
+
+        if (brushSizeInput) {
+
+            brushSizeInput.value = brushSize;
+
+            brushSizeValue.textContent = brushSize;
+
+        }
+
+
+
+        setupEventListeners();
+
+        setupKeyboardShortcuts();
+
+
+
+        window.addEventListener('resize', () => {
+
+            if (currentMode === 'inpaint' && imgElement && imgElement.complete) {
+
+                initMaskCanvas();
+
+            }
+
+        });
+
+    });
+
+
+
+    function setupEventListeners() {
+
+        document.querySelectorAll('.feature-btn').forEach(btn => {
+
+            btn.addEventListener('click', (e) => {
+
+                const target = e.currentTarget;
+
+                document.querySelectorAll('.feature-btn').forEach(b => b.classList.remove('active'));
+
+                target.classList.add('active');
+
+                currentMode = target.dataset.mode;
+
+                toggleControls();
+
+
+
+                if (currentMode === 'transform') {
+
+                    document.getElementById('transformOptions').style.display = 'block';
+
+                    document.getElementById('inpaintTools').style.display = 'none';
+
+                    if (maskCanvas) {
+
+                        maskCanvas.style.pointerEvents = 'none';
+
+                        maskCanvas.style.display = 'none';
+
+                    }
+
+                } else if (currentMode === 'inpaint') {
+
+                    document.getElementById('transformOptions').style.display = 'none';
+
+                    document.getElementById('inpaintTools').style.display = 'block';
+
+                    initMaskCanvas();
+
+                } else {
+
+                    document.getElementById('transformOptions').style.display = 'none';
+
+                    document.getElementById('inpaintTools').style.display = 'none';
+
+                    if (maskCanvas) {
+
+                        maskCanvas.style.pointerEvents = 'none';
+
+                        maskCanvas.style.display = 'none';
+
+                    }
+
+                }
+
+            });
+
+        });
+
+
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+
+            btn.addEventListener('click', (e) => {
+
+                const target = e.currentTarget;
+
+                tool = target.dataset.tool;
+
+                updateToolButtons();
+
+            });
+
+        });
+
+
+
+        document.querySelectorAll('.transform-option').forEach(option => {
+
+            option.addEventListener('click', (e) => {
+
+                const target = e.currentTarget;
+
+                document.querySelectorAll('.transform-option').forEach(o => o.classList.remove('active'));
+
+                target.classList.add('active');
+
+                selectedTransform = target.dataset.transform;
+
+
+
+                const prompt = document.getElementById('prompt');
+
+                const transformText = target.querySelector('span').textContent;
+
+                prompt.value = `Apply ${transformText.toLowerCase()} transformation`;
+
+            });
+
+        });
+
+
+
+        document.body.addEventListener('change', (e) => {
+
+            if (e.target.id === 'imageUpload') {
+
+                const file = e.target.files[0];
+
+                if (file) {
+
+                    handleUpload(file);
+
+                    document.getElementById('uploadArea').style.display = 'none';
+
+                    document.getElementById('uploadSuccess').style.display = 'flex';
+
+                }
+
+            }
+
+        });
+
+
+
+        const brushInput = document.getElementById('brushSize');
+
+        if (brushInput) {
+
+            brushInput.addEventListener('input', (e) => {
+
+                brushSize = parseInt(e.target.value, 10);
+
+                brushSizeValue.textContent = brushSize;
+
+            });
+
+        }
+
+
+
+        document.getElementById('undoBtn')?.addEventListener('click', undo);
+
+        document.getElementById('redoBtn')?.addEventListener('click', redo);
+
+        generateBtn?.addEventListener('click', generateEdit);
+
+
+
+        imgElement?.addEventListener('load', () => {
+
+            imgElement.classList.add('loaded');
+
+            if (currentMode === 'inpaint') {
+
+                initMaskCanvas();
+
+            }
+
+        });
+
+
+
+        setupDragAndDrop();
+
+    }
+
+
+
+    function setupDragAndDrop() {
+
+        const canvasContainer = document.querySelector('.canvas-container');
+
+        const uploadArea = document.getElementById('uploadArea');
+
+
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+
+            canvasContainer.addEventListener(eventName, preventDefaults, false);
+
+        });
+
+
+
+        function preventDefaults(e) {
+
+            e.preventDefault();
+
+            e.stopPropagation();
+
+        }
+
+
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+
+            canvasContainer.addEventListener(eventName, () => {
+
+                canvasContainer.style.borderColor = '#667eea';
+
+                canvasContainer.style.borderStyle = 'solid';
+
+            }, false);
+
+        });
+
+
+
+        ['dragleave', 'drop'].forEach(eventName => {
+
+            canvasContainer.addEventListener(eventName, () => {
+
+                canvasContainer.style.borderColor = '#ccc';
+
+                canvasContainer.style.borderStyle = 'dashed';
+
+            }, false);
+
+        });
+
+
+
+        canvasContainer.addEventListener('drop', (e) => {
+
+            const dt = e.dataTransfer;
+
+            const file = dt.files[0];
+
+
+
+            if (file && file.type.startsWith('image/')) {
+
+                handleUpload(file);
+
+                uploadArea.style.display = 'none';
+
+                document.getElementById('uploadSuccess').style.display = 'flex';
+
+            }
+
+        }, false);
+
+    }
+
+
+
+    function setupKeyboardShortcuts() {
+
+        document.addEventListener('keydown', (e) => {
+
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+
+                e.preventDefault();
+
+                undo();
+
+            }
+
+
+
+            if (((e.ctrlKey || e.metaKey) && e.key === 'z' && e.shiftKey) ||
+
+                ((e.ctrlKey || e.metaKey) && e.key === 'y')) {
+
+                e.preventDefault();
+
+                redo();
+
+            }
+
+
+
+            if (currentMode === 'inpaint') {
+
+                if (e.key === 'b' || e.key === 'B') {
+
+                    tool = 'brush';
+
+                    updateToolButtons();
+
+                } else if (e.key === 'e' || e.key === 'E') {
+
+                    tool = 'eraser';
+
+                    updateToolButtons();
+
+                }
+
+            }
+
+
+
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
+
+                const activeElement = document.activeElement;
+
+                const isPromptFocused = activeElement && activeElement.id === 'prompt';
+
+                if (isPromptFocused) {
+
+                    e.preventDefault();
+
+                    if (originalImage) generateEdit();
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+
+    function toggleControls() {
+
+        const prompt = document.getElementById('prompt');
+
+        if (currentMode === 'enhance') {
+
+            prompt.placeholder = 'Sharpen details, add vibrance, improve quality...';
+
+        } else if (currentMode === 'inpaint') {
+
+            prompt.placeholder = 'What should replace the masked area?';
+
+        } else {
+
+            prompt.placeholder = 'Describe your transformation (change style, colors, etc.)...';
+
+        }
+
+    }
+
+
+
+    function updateToolButtons() {
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+
+            btn.classList.toggle('active', btn.dataset.tool === tool);
+
+        });
+
+    }
+
+
+
+    function handleUpload(file) {
+
+        if (!file.type.match('image.*')) {
+
+            alert('Please upload an image file');
+
+            return;
+
+        }
+
+
+
+        const reader = new FileReader();
+
+        reader.onload = (ev) => {
+
+            originalImage = ev.target.result;
+
+            imgElement.src = originalImage;
+
+            imgElement.style.display = 'block';
+
+            imgElement.classList.add('loaded');
+
+
+
+            if (maskCanvas && ctx) {
+
+                ctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+
+                undoStack = [];
+
+                redoStack = [];
+
+            }
+
+
+
+            if (currentMode === 'inpaint') {
+
+                initMaskCanvas();
+
+            }
+
+        };
+
+        reader.onerror = () => {
+
+            alert('Error reading file');
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+
+
+
+    function initMaskCanvas() {
+
+        if (!imgElement || !imgElement.complete) return;
+
+
+
+        maskCanvas = document.getElementById('maskCanvas');
+
+        if (!maskCanvas) return;
+
+
+
+        const rect = imgElement.getBoundingClientRect();
+
+        const scale = window.devicePixelRatio || 1;
+
+
+
+        maskCanvas.style.width = rect.width + 'px';
+
+        maskCanvas.style.height = rect.height + 'px';
+
+
+
+        maskCanvas.width = rect.width * scale;
+
+        maskCanvas.height = rect.height * scale;
+
+
+
+        ctx = maskCanvas.getContext('2d');
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        ctx.scale(scale, scale);
+
+
+
+        maskCanvas.style.display = 'block';
+
+        maskCanvas.style.pointerEvents = 'auto';
+
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+
+
+        undoStack = [];
+
+        redoStack = [];
+
+        saveState();
+
+
+
+        setupDrawingEvents();
+
+    }
+
+
+
+    function setupDrawingEvents() {
+
+        if (!maskCanvas || !ctx) return;
+
+
+
+        const oldCanvas = maskCanvas;
+
+        const newCanvas = oldCanvas.cloneNode(true);
+
+        oldCanvas.parentNode.replaceChild(newCanvas, oldCanvas);
+
+        maskCanvas = newCanvas;
+
+
+
+        let lastX = null, lastY = null;
+
+
+
+        const getPos = (e) => {
+
+            const rect = maskCanvas.getBoundingClientRect();
+
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+
+            return {
+
+                x: clientX - rect.left,
+
+                y: clientY - rect.top
+
+            };
+
+        };
+
+
+
+        const startDraw = (e) => {
+
+            e.preventDefault();
+
+            isDrawing = true;
+
+            const pos = getPos(e);
+
+            lastX = pos.x;
+
+            lastY = pos.y;
+
+            draw(e);
+
+        };
+
+
+
+        const draw = (e) => {
+
+            if (!isDrawing) return;
+
+            e.preventDefault();
+
+
+
+            requestAnimationFrame(() => {
+
+                const pos = getPos(e);
+
+
+
+                ctx.globalCompositeOperation = 'source-over';
+
+                ctx.lineWidth = brushSize;
+
+                ctx.lineCap = 'round';
+
+                ctx.lineJoin = 'round';
+
+                ctx.strokeStyle = tool === 'brush' ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.8)';
+
+
+
+                ctx.beginPath();
+
+                ctx.moveTo(lastX, lastY);
+
+                ctx.lineTo(pos.x, pos.y);
+
+                ctx.stroke();
+
+
+
+                ctx.beginPath();
+
+                ctx.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2);
+
+                ctx.fillStyle = tool === 'brush' ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)';
+
+                ctx.fill();
+
+
+
+                lastX = pos.x;
+
+                lastY = pos.y;
+
+            });
+
+        };
+
+
+
+        const endDraw = () => {
+
+            if (isDrawing) {
+
+                isDrawing = false;
+
+                saveState();
+
+            }
+
+        };
+
+
+
+        maskCanvas.addEventListener('mousedown', startDraw);
+
+        maskCanvas.addEventListener('mousemove', draw);
+
+        maskCanvas.addEventListener('mouseup', endDraw);
+
+        maskCanvas.addEventListener('mouseout', endDraw);
+
+
+
+        maskCanvas.addEventListener('touchstart', startDraw, { passive: false });
+
+        maskCanvas.addEventListener('touchmove', draw, { passive: false });
+
+        maskCanvas.addEventListener('touchend', endDraw);
+
+    }
+
+
+
+    function saveState() {
+
+        if (!maskCanvas || !ctx) return;
+
+        const state = ctx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
+
+        undoStack.push(state);
+
+        redoStack = [];
+
+    }
+
+
+
+    function restoreState(state) {
+
+        if (!ctx || !state) return;
+
+        ctx.putImageData(state, 0, 0);
+
+    }
+
+
+
+    function undo() {
+
+        if (!maskCanvas || !ctx || undoStack.length === 0) return;
+
+
+
+        const currentState = ctx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
+
+        redoStack.push(currentState);
+
+
+
+        const prevState = undoStack.pop();
+
+        restoreState(prevState);
+
+    }
+
+
+
+    function redo() {
+
+        if (!maskCanvas || !ctx || redoStack.length === 0) return;
+
+
+
+        const currentState = ctx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
+
+        undoStack.push(currentState);
+
+
+
+        const nextState = redoStack.pop();
+
+        restoreState(nextState);
+
+    }
+
+
+
+    function dataURLtoFile(dataurl, filename) {
+
+        if (!dataurl || typeof dataurl !== 'string') return null;
+
+        const arr = dataurl.split(',');
+
+        if (arr.length < 2) return null;
+
+
+
+        const mimeMatch = arr[0].match(/:(.*?);/);
+
+        const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+
+
+
+        const bstr = atob(arr[1]);
+
+        let n = bstr.length;
+
+        const u8arr = new Uint8Array(n);
+
+        while (n--) {
+
+            u8arr[n] = bstr.charCodeAt(n);
+
+        }
+
+        return new File([u8arr], filename, { type: mime });
+
+    }
+
+
+
+    function loadRecent() {
+
+        try {
+
+            const raw = localStorage.getItem(RECENT_KEY);
+
+            if (!raw) return [];
+
+            const parsed = JSON.parse(raw);
+
+            return Array.isArray(parsed) ? parsed : [];
+
+        } catch {
+
+            return [];
+
+        }
+
+    }
+
+
+
+    function saveRecent(list) {
+
+        try {
+
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+
+        } catch {
+
+            // ignore quota errors
+
+        }
+
+    }
+
+
+
+    function saveToRecent(imageBase64, prompt, model, mode) {
+
+        const recent = loadRecent();
+
+        const entry = {
+
+            id: Date.now(),
+
+            image: imageBase64,
+
+            prompt: prompt || '(no prompt)',
+
+            model,
+
+            mode,
+
+            ts: new Date().toISOString()
+
+        };
+
+        recent.unshift(entry);
+
+        if (recent.length > MAX_RECENT) recent.length = MAX_RECENT;
+
+        saveRecent(recent);
+
+        renderRecent();
+
+    }
+
+
+
+    function renderRecent() {
+
+        const recentGrid = document.getElementById('recentGrid');
+
+        if (!recentGrid) return;
+
+
+
+        const recent = loadRecent();
+
+        if (!recent.length) {
+
+            recentGrid.innerHTML = '<p style="color:#999;font-size:13px;">No recent edits yet.</p>';
+
+            return;
+
+        }
+
+
+
+        recentGrid.innerHTML = '';
+
+        recent.forEach(item => {
+
+            const div = document.createElement('div');
+
+            div.className = 'recent-thumb';
+
+            div.innerHTML = `
+
+                <img src="${item.image}" alt="Recent edit">
+
+                <div class="label">
+
+                    ${item.mode.toUpperCase()} • ${item.model} • ${item.prompt}
+
+                </div>
+
+            `;
+
+            div.addEventListener('click', () => {
+
+                const resultPreview = document.getElementById('resultPreview');
+
+                resultPreview.innerHTML = `<img src="${item.image}" class="loaded" alt="Edited Image" />`;
+
+                const promptEl = document.getElementById('prompt');
+
+                if (promptEl) {
+
+                    promptEl.value = item.prompt === '(no prompt)' ? '' : item.prompt;
+
+                }
+
+                const modelEl = document.getElementById('model');
+
+                if (modelEl) {
+
+                    modelEl.value = item.model;
+
+                }
+
+            });
+
+            recentGrid.appendChild(div);
+
+        });
+
+    }
+
+
+
+    async function generateEdit() {
+
+        if (!originalImage) {
+
+            alert('Please upload an image first!');
+
+            return;
+
+        }
+
+
+
+        const promptEl = document.getElementById('prompt');
+
+        const prompt = promptEl ? promptEl.value.trim() : '';
+
+        if (!prompt && currentMode !== 'enhance') {
+
+            alert('Please describe what you want to change');
+
+            return;
+
+        }
+
+
+
+        const originalText = generateBtn.textContent;
+
+        generateBtn.textContent = 'Processing...';
+
+        generateBtn.disabled = true;
+
+
+
+        const progressContainer = document.getElementById('progress');
+
+        const progressBar = document.getElementById('progressBar');
+
+        progressContainer.style.display = 'block';
+
+
+
+        let progress = 0;
+
+        const interval = setInterval(() => {
+
+            progress += Math.random() * 15;
+
+            if (progress >= 90) progress = 90;
+
+            progressBar.style.width = progress + '%';
+
+        }, 500);
+
+
+
+        try {
+
+            const formData = new FormData();
+
+
+
+            const imgFile = dataURLtoFile(originalImage, 'input.jpg');
+
+            if (!imgFile) throw new Error('Failed to convert image');
+
+            formData.append('image', imgFile);
+
+
+
+            let finalPrompt = prompt;
+
+            if (currentMode === 'enhance') {
+
+                finalPrompt = `AI enhance: ${prompt || 'improve image quality'}`;
+
+            } else if (currentMode === 'transform' && selectedTransform) {
+
+                finalPrompt = `Apply ${selectedTransform.replace('-', ' ')} transformation: ${prompt}`;
+
+            }
+
+            formData.append('prompt', finalPrompt);
+
+
+
+            const model = document.getElementById('model').value;
+
+            formData.append('model', model);
+
+
+
+            if (currentMode === 'inpaint' && maskCanvas && ctx) {
+
+                const maskDataURL = maskCanvas.toDataURL('image/png');
+
+                const maskFile = dataURLtoFile(maskDataURL, 'mask.png');
+
+                formData.append('mask_image', maskFile);
+
+            }
+
+
+
+            formData.append('mode', currentMode);
+
+
+
+            const controller = new AbortController();
+
+            const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+
+
+            const response = await fetch(API_URL, {
+
+                method: 'POST',
+
+                body: formData,
+
+                signal: controller.signal
+
+            });
+
+
+
+            clearTimeout(timeoutId);
+
+
+
+            if (!response.ok) {
+
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+            }
+
+
+
+            const data = await response.json();
+
+
+
+            progressBar.style.width = '100%';
+
+            clearInterval(interval);
+
+
+
+            if (data.success && data.image_base64) {
+
+                const resultPreview = document.getElementById('resultPreview');
+
+                resultPreview.innerHTML = `<img src="${data.image_base64}" class="loaded" alt="Edited Image" />`;
+
+
+
+                saveToRecent(data.image_base64, prompt, model, currentMode);
+
+            } else {
+
+                throw new Error(data.detail || 'API returned unsuccessful response');
+
+            }
+
+        } catch (err) {
+
+            let message = 'Failed to process image. Please try again.';
+
+            if (err.name === 'AbortError') {
+
+                message = 'Request timed out. Please try again or check the backend server.';
+
+            } else if (err.message) {
+
+                message += '\n\nDetails: ' + err.message;
+
+            }
+
+            alert(message);
+
+        } finally {
+
+            clearInterval(interval);
+
+            progressBar.style.width = '0%';
+
+            document.getElementById('progress').style.display = 'none';
+
+            generateBtn.disabled = false;
+
+            generateBtn.textContent = originalText;
+
+        }
+
+    }
+
+</script>
+
+</body>
+
+</html>
